@@ -169,10 +169,63 @@ document.addEventListener('click', (ev)=>{
     const link = ev.target.closest && ev.target.closest('.sidebar-link');
     if(link){
       const sec = link.dataset ? link.dataset.section : null;
-      if(sec){ ev.preventDefault(); showDashboardSection(sec); }
+      if(sec){ ev.preventDefault(); showDashboardSection(sec);
+        // on small screens, close the sidebar after selecting a section
+        try{ if(window.innerWidth < 992){ closeSidebar(); } }catch(e){}
+      }
     }
   }catch(e){ /* swallow delegation errors */ }
 });
+
+// Sidebar open/close helpers (mobile-friendly)
+function openSidebar(){
+  try{
+    const sb = document.getElementById('appSidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    if(!sb) return;
+    sb.classList.add('open');
+    if(bd){ bd.style.display = 'block'; bd.style.opacity = '0'; setTimeout(()=>bd.style.opacity = '1', 20); }
+  }catch(e){ console.warn('openSidebar failed', e); }
+}
+
+function closeSidebar(){
+  try{
+    const sb = document.getElementById('appSidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    if(!sb) return;
+    sb.classList.remove('open');
+    if(bd){ bd.style.opacity = '0'; setTimeout(()=>{ try{ bd.style.display = 'none'; }catch(e){} }, 220); }
+  }catch(e){ console.warn('closeSidebar failed', e); }
+}
+
+// Wire backdrop and hamburger to use the new handlers
+document.addEventListener('DOMContentLoaded', ()=>{
+  try{
+    const bd = document.getElementById('sidebarBackdrop');
+    if(bd){ bd.addEventListener('click', ()=>{ closeSidebar(); }); }
+    const hb = document.querySelector('.hamburger');
+    if(hb){
+      try{ hb.onclick = null; }catch(e){}
+      hb.addEventListener('click', (ev)=>{ ev.preventDefault(); if(document.getElementById('appSidebar').classList.contains('open')) closeSidebar(); else openSidebar(); });
+    }
+  }catch(e){ /* ignore */ }
+});
+
+// Runtime helpers to adjust mobile sidebar sizing.
+function setSidebarMobileSize(percent, maxPx){
+  try{
+    if(typeof percent === 'number') percent = percent + '%';
+    if(typeof maxPx === 'number') maxPx = maxPx + 'px';
+    document.documentElement.style.setProperty('--sidebar-mobile-width', percent);
+    document.documentElement.style.setProperty('--sidebar-mobile-max-width', maxPx);
+    console.log('set sidebar mobile size to', percent, maxPx);
+  }catch(e){ console.warn('setSidebarMobileSize failed', e); }
+}
+
+// Convenience presets
+function makeSidebarNarrow(){ setSidebarMobileSize(60, 300); }
+function makeSidebarNormal(){ setSidebarMobileSize(68, 320); }
+function makeSidebarWide(){ setSidebarMobileSize(85, 420); }
 
 // Hide admin-only sidebar menu items for non-admin users
 function hideAdminMenuItems(){

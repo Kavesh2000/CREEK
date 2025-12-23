@@ -6,6 +6,9 @@
   --dash-2: #0b5f8f; /* lighter dashboard blue */
   --site-header-height: 72px;
   --sidebar-width: 260px;
+  /* mobile sidebar sizing (percent of viewport and maximum px) - adjust as needed */
+  --sidebar-mobile-width: 68%;
+  --sidebar-mobile-max-width: 320px;
 }
 html,body{
   height:100%;
@@ -159,6 +162,29 @@ main.container {
 }
 .sidebar.open{transform:translateX(0)}
 .hamburger{ display: none; }
+
+/* Backdrop shown behind mobile sidebar when open */
+.sidebar-backdrop{
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.45);
+  z-index: 1040;
+  transition: opacity .2s ease;
+}
+
+/* Mobile-specific sidebar sizing and behavior */
+@media (max-width: 991px){
+  .sidebar{
+    width: var(--sidebar-mobile-width);
+    max-width: var(--sidebar-mobile-max-width);
+    transform: translateX(-105%);
+    box-shadow: 6px 0 30px rgba(0,0,0,0.6);
+  }
+  .sidebar.open{ transform: translateX(0); }
+  /* ensure dashboard content is visible and scrollable under the backdrop */
+  .dashboard-content{ position: relative; z-index: 1; }
+}
 
 /* Hide admin-only navigation items by default (prevents the Admin/Export DB link from appearing before JS runs) */
 .admin-only-menu{ display: none; }
