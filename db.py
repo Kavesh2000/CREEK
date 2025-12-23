@@ -526,6 +526,18 @@ def get_user_by_role(role: str, db_path: Path | str | None = None) -> dict | Non
         conn.close()
 
 
+def update_user_password(user_id: int, new_password: str, db_path: Path | str | None = None) -> bool:
+    """Update the password for the given user id. Returns True on success."""
+    conn = connect(db_path)
+    cur = conn.cursor()
+    try:
+        cur.execute("UPDATE users SET password = ? WHERE id = ?", (new_password, user_id))
+        conn.commit()
+        return cur.rowcount > 0
+    finally:
+        conn.close()
+
+
 def get_user_by_role(role: str, db_path: Path | str | None = None) -> dict | None:
     """Return the first user row matching `role`, or None.
 

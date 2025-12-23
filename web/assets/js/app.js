@@ -115,6 +115,33 @@ function updateAuthButton(){
       b.classList.remove('btn-outline-danger');
       b.classList.add('btn-success');
     }
+    // show Change Password button for admins
+    try{
+      const cp = document.getElementById('changePwdBtn');
+      const cpMob = document.getElementById('changePwdMobile');
+      if(cp) cp.style.display = (window.currentUser && window.currentUser.role === 'admin') ? '' : 'none';
+      if(cpMob) cpMob.style.display = (window.currentUser && window.currentUser.role === 'admin') ? '' : 'none';
+      if(cp){
+        if(cp._bound) cp.removeEventListener('click', cp._bound);
+        const h = async ()=>{
+          try{
+            const oldp = prompt('Enter current password:');
+            if(oldp === null) return;
+            const newp = prompt('Enter new password:');
+            if(newp === null) return;
+            const res = await fetch('/api/change_password', {method:'POST', headers:{'content-type':'application/json'}, credentials:'same-origin', body: JSON.stringify({old_password: oldp, new_password: newp})});
+            if(res.ok){ alert('Password changed successfully'); }
+            else { const j = await res.json().catch(()=>({})); alert('Failed: ' + (j.error || 'unknown')); }
+          }catch(e){ console.error('change password failed', e); alert('Change password failed'); }
+        };
+        cp.addEventListener('click', h); cp._bound = h;
+      }
+      if(cpMob){
+        if(cpMob._bound) cpMob.removeEventListener('click', cpMob._bound);
+        cpMob.addEventListener('click', ()=>{ document.getElementById('mobileMenu').style.display='none'; setTimeout(()=>document.getElementById('changePwdBtn').click(),50); });
+        cpMob._bound = true;
+      }
+    }catch(e){ /* ignore */ }
   }catch(e){/* ignore */}
 }
 

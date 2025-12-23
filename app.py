@@ -142,6 +142,35 @@ def api_logout():
     return jsonify({'ok': True})
 
 
+@app.route('/api/change_password', methods=['POST'])
+def api_change_password():
+    u = session.get('user')
+    if not u:
+        return jsonify({'error': 'unauthenticated'}), 401
+    # only allow admins to change their password via this endpoint (require login)
+    if u.get('role') != 'admin':
+        return jsonify({'error': 'forbidden'}), 403
+    data = request.get_json() or {}
+    old = data.get('old_password')
+    new = data.get('new_password')
+    if not old or not new:
+        return jsonify({'error': 'old_password and new_password required'}), 400
+    # verify old password matches current user
+    try:
+        auth = db.authenticate_user(u.get('username'), old)
+    except Exception:
+        auth = None
+    if not auth or auth.get('id') != u.get('id'):
+        return jsonify({'error': 'invalid current password'}), 403
+    try:
+        ok = db.update_user_password(u.get('id'), new)
+    except Exception as e:
+        return jsonify({'error': 'failed to update password', 'detail': str(e)}), 500
+    if not ok:
+        return jsonify({'error': 'user not found'}), 404
+    return jsonify({'ok': True})
+
+
 @app.route('/api/products')
 def api_products():
     prods = db.list_products()
