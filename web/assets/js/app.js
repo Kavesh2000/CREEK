@@ -183,6 +183,8 @@ function openSidebar(){
     const sb = document.getElementById('appSidebar');
     const bd = document.getElementById('sidebarBackdrop');
     if(!sb) return;
+    // opening: remove peek and add open
+    sb.classList.remove('peek');
     sb.classList.add('open');
     if(bd){ bd.style.display = 'block'; bd.style.opacity = '0'; setTimeout(()=>bd.style.opacity = '1', 20); }
   }catch(e){ console.warn('openSidebar failed', e); }
@@ -195,6 +197,8 @@ function closeSidebar(){
     if(!sb) return;
     sb.classList.remove('open');
     if(bd){ bd.style.opacity = '0'; setTimeout(()=>{ try{ bd.style.display = 'none'; }catch(e){} }, 220); }
+    // after closing on mobile, return to peek mode
+    try{ if(window.innerWidth < 992){ setTimeout(()=>{ try{ sb.classList.add('peek'); }catch(e){} }, 260); } }catch(e){}
   }catch(e){ console.warn('closeSidebar failed', e); }
 }
 
@@ -206,8 +210,10 @@ document.addEventListener('DOMContentLoaded', ()=>{
     const hb = document.querySelector('.hamburger');
     if(hb){
       try{ hb.onclick = null; }catch(e){}
-      hb.addEventListener('click', (ev)=>{ ev.preventDefault(); if(document.getElementById('appSidebar').classList.contains('open')) closeSidebar(); else openSidebar(); });
+      hb.addEventListener('click', (ev)=>{ ev.preventDefault(); const sb = document.getElementById('appSidebar'); if(!sb) return; if(sb.classList.contains('open')) closeSidebar(); else openSidebar(); });
     }
+    // enable peek mode by default on small screens
+    try{ const sb = document.getElementById('appSidebar'); if(sb && window.innerWidth < 992){ sb.classList.add('peek'); } }catch(e){}
   }catch(e){ /* ignore */ }
 });
 
@@ -223,9 +229,9 @@ function setSidebarMobileSize(percent, maxPx){
 }
 
 // Convenience presets
-function makeSidebarNarrow(){ setSidebarMobileSize(60, 300); }
-function makeSidebarNormal(){ setSidebarMobileSize(68, 320); }
-function makeSidebarWide(){ setSidebarMobileSize(85, 420); }
+function makeSidebarNarrow(){ setSidebarMobileSize(38, 280); }
+function makeSidebarNormal(){ setSidebarMobileSize(45, 320); }
+function makeSidebarWide(){ setSidebarMobileSize(70, 420); }
 
 // Hide admin-only sidebar menu items for non-admin users
 function hideAdminMenuItems(){

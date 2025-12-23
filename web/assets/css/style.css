@@ -7,8 +7,9 @@
   --site-header-height: 72px;
   --sidebar-width: 260px;
   /* mobile sidebar sizing (percent of viewport and maximum px) - adjust as needed */
-  --sidebar-mobile-width: 68%;
-  --sidebar-mobile-max-width: 320px;
+  --sidebar-mobile-width: 32%;
+  --sidebar-mobile-max-width: 260px;
+  --sidebar-peek-width: 52px;
 }
 html,body{
   height:100%;
@@ -168,9 +169,10 @@ main.container {
   display: none;
   position: fixed;
   inset: 0;
-  background: rgba(0,0,0,0.45);
+  /* lighter backdrop so content remains readable while sidebar is open */
+  background: rgba(0,0,0,0.12);
   z-index: 1040;
-  transition: opacity .2s ease;
+  transition: opacity .18s ease;
 }
 
 /* Mobile-specific sidebar sizing and behavior */
@@ -178,9 +180,20 @@ main.container {
   .sidebar{
     width: var(--sidebar-mobile-width);
     max-width: var(--sidebar-mobile-max-width);
-    transform: translateX(-105%);
-    box-shadow: 6px 0 30px rgba(0,0,0,0.6);
+    /* default to peek mode on mobile: leave a small handle visible */
+    transform: translateX(calc(-1 * (var(--sidebar-mobile-width) - var(--sidebar-peek-width))));
+    box-shadow: 4px 0 18px rgba(0,0,0,0.35);
+    background: linear-gradient(180deg, rgba(11,97,143,0.96), rgba(11,97,143,0.94));
+    border-right: 1px solid rgba(255,255,255,0.04);
+    overflow: hidden;
   }
+  /* When in peek mode hide labels and center icons */
+  .sidebar.peek .label{ display: none; }
+  .sidebar.peek .sidebar-parent-toggle{ justify-content: center; }
+  .sidebar.peek .sidebar-parent .sidebar-submenu{ display: none; }
+  /* explicit peek class for clarity */
+  .sidebar.peek{ transform: translateX(calc(-1 * (var(--sidebar-mobile-width) - var(--sidebar-peek-width)))); }
+  .sidebar.open{ transform: translateX(0); }
   .sidebar.open{ transform: translateX(0); }
   /* ensure dashboard content is visible and scrollable under the backdrop */
   .dashboard-content{ position: relative; z-index: 1; }
