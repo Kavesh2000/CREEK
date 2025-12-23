@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Login — CREEK FRESH</title>
+    <meta name="app-version" content="v2" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/style.css">
+  </head>
+  <body class="bg-water">
+    <main class="container py-5">
+      <div class="row justify-content-center">
+        <div class="col-md-6">
+          <div class="card p-4 shadow">
+            <h3 class="mb-3">Login</h3>
+            <p class="text-muted">Select role and click Login. Users can login without credentials.</p>
+            <form id="loginForm">
+              <div id="usernameWrapper" class="mb-3" style="display:none;">
+                <label class="form-label">Username</label>
+                <div id="usernameField"></div>
+              </div>
+              <div id="passwordWrapper" class="mb-3" style="display:none;">
+                <label class="form-label">Password</label>
+                <div id="passwordField"></div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label">Login as</label>
+                <select id="roleSelect" name="role" class="form-select">
+                  <option value="user">User</option>
+                  <option value="admin">Admin</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" type="submit">Login</button>
+            </form>
+            <div id="msg" class="mt-3 text-danger"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <script>
+      document.getElementById('loginForm').addEventListener('submit', async function(e){
+        e.preventDefault();
+        const f = e.target;
+        console.log('login.html app-version: v2');
+        const role = (document.getElementById('roleSelect') || {}).value || (f.role ? f.role.value : undefined);
+        const data = { role };
+        // include username/password only for admin logins
+        if(role === 'admin'){
+          const uname = document.getElementById('usernameInput').value;
+          const pwd = document.getElementById('passwordInput').value;
+          if(!uname){ document.getElementById('msg').textContent = 'Admin username required'; return; }
+                  <script>
+                    (function(){
+                      if('serviceWorker' in navigator){
+                        navigator.serviceWorker.getRegistrations().then(function(regs){
+                          if(regs && regs.length){
+                            console.log('Unregistering service workers to force asset update', regs);
+                            regs.forEach(function(r){ try{ r.unregister(); }catch(e){ console.warn('unregister failed', e); } });
+                            setTimeout(function(){ console.log('Reloading to fetch updated assets'); try{ location.reload(); }catch(e){} }, 600);
+                          }
+                        }).catch(function(e){ console.warn('getRegistrations failed', e); });
+                      }
+                      setTimeout(function(){ try{ if(typeof hideAdminMenuItems === 'function') hideAdminMenuItems(); }catch(e){} }, 1200);
+                    })();
+                  </script>
+          if(!pwd){ document.getElementById('msg').textContent = 'Admin password required'; return; }
+          data.username = uname;
+          data.password = pwd;
+        }
+
+        try {
+          const res = await fetch('/api/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            credentials: 'include', // <-- updated from same-origin
+            body: JSON.stringify(data)
+          });
+
+          console.log('Response status:', res.status);
+          console.log('Set-Cookie header:', res.headers.get('set-cookie'));
+
+          const j = await res.json().catch(() => ({}));
+
+          if (res.ok && j.user) {
+            window.currentUser = j.user;
+            // navigate to dashboard
+            window.location.href = '/dashboard';
+          } else {
+            document.getElementById('msg').textContent = j.error || 'Login failed';
+          }
+
+        } catch(err) {
+          console.error('Login request failed:', err);
+          document.getElementById('msg').textContent = 'Login request failed';
+        }
+      });
+
+        // Toggle visibility of username/password depending on selected role.
+        // Create input elements only when Admin is selected (prevents stale HTML showing credentials).
+        (function(){
+          const roleSel = document.getElementById('roleSelect');
+          const unameWrap = document.getElementById('usernameWrapper');
+          const pwdWrap = document.getElementById('passwordWrapper');
+          const unameField = document.getElementById('usernameField');
+          const pwdField = document.getElementById('passwordField');
+          function createInputs(){
+            if(unameField && !document.getElementById('usernameInput')){
+              const inp = document.createElement('input'); inp.id = 'usernameInput'; inp.name = 'username'; inp.className = 'form-control';
+              unameField.appendChild(inp);
+            }
+            if(pwdField && !document.getElementById('passwordInput')){
+              const inp = document.createElement('input'); inp.id = 'passwordInput'; inp.name = 'password'; inp.type = 'password'; inp.className = 'form-control';
+              pwdField.appendChild(inp);
+            }
+          }
+          function removeInputs(){
+            const ui = document.getElementById('usernameInput'); if(ui && ui.parentNode) ui.parentNode.removeChild(ui);
+            const pi = document.getElementById('passwordInput'); if(pi && pi.parentNode) pi.parentNode.removeChild(pi);
+          }
+          function update(){
+            if(!roleSel) return;
+            if(roleSel.value === 'admin'){
+              if(unameWrap) unameWrap.style.display = '';
+              if(pwdWrap) pwdWrap.style.display = '';
+              createInputs();
+            } else {
+              if(unameWrap) unameWrap.style.display = 'none';
+              if(pwdWrap) pwdWrap.style.display = 'none';
+              removeInputs();
+            }
+          }
+          if(roleSel){ roleSel.addEventListener('change', update); update(); }
+        })();
+        // show version for debugging (visible badge)
+        try{ const b = document.createElement('div'); b.textContent='v2'; b.style.position='absolute'; b.style.right='12px'; b.style.top='12px'; b.style.padding='6px 8px'; b.style.background='rgba(255,255,255,0.06)'; b.style.color='#fff'; b.style.borderRadius='6px'; b.style.fontSize='12px'; document.body.appendChild(b); }catch(e){}
+    </script>
+  </body>
+</html>
